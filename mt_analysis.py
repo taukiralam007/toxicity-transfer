@@ -167,11 +167,18 @@ def ranking(df, eff):
         if len(algos) < 2 or len(piv) < 5:
             continue
         try:
-            chi, p = stats.friedmanchisquare(*[piv[c].to_numpy() for c in algos])
+            if len(algos) >= 3:
+                chi, p = stats.friedmanchisquare(
+                    *[piv[c].to_numpy() for c in algos])
+                test = "friedman"
+            else:
+                a0, a1 = (piv[c].to_numpy() for c in algos)
+                chi, p = stats.wilcoxon(a0, a1)
+                test = "wilcoxon"
         except ValueError:
-            chi, p = np.nan, np.nan
+            chi, p, test = np.nan, np.nan, "none"
         ranks = piv.rank(axis=1, ascending=False).mean()
-        cd = (Q05.get(len(algos), 3.2) *
+        cd = (({2: 1.9600, **Q05}).get(len(algos), 3.2) *
               np.sqrt(len(algos) * (len(algos) + 1) / (6 * len(piv))))
         best = ranks.min()
         for a in algos:
@@ -183,13 +190,13 @@ def ranking(df, eff):
                 feat=feat, k=k, cap=cap, stratum=stratum, mt_algo=a,
                 mean_rank=float(ranks[a]), n_tasks=len(piv),
                 mean_delta=float(piv[a].mean()),
-                friedman_p=p, critical_difference=float(cd),
+                friedman_p=p, test=test, critical_difference=float(cd),
                 tied_with_best=bool(ranks[a] - best <= cd),
                 resolved=res,
                 verdict=("ranked" if res else "below_detection"),
                 seeds_for_this=need))
     cols = ["feat", "k", "cap", "stratum", "mt_algo", "mean_rank", "n_tasks",
-            "mean_delta", "friedman_p", "critical_difference",
+            "mean_delta", "friedman_p", "test", "critical_difference",
             "tied_with_best", "resolved", "verdict", "seeds_for_this"]
     out = pd.DataFrame(rows, columns=cols)
     if not out.empty:
@@ -232,10 +239,13 @@ def simpson(df):
                 rho_within_collection=wc, n_collections=nc,
                 rho_within_target=wt, n_targets=nt,
                 pooled_worth_reporting=bool(worth),
-                sign_reversal=bool(flip)))
+                sign_reversal=bool(flip),
+                disaggregable=bool((np.isfinite(wc) and nc >= 3)
+                                   or (np.isfinite(wt) and nt >= 3))))
     cols = ["predictor", "mt_algo", "n", "rho_pooled", "p_pooled",
             "rho_within_collection", "n_collections", "rho_within_target",
-            "n_targets", "pooled_worth_reporting", "sign_reversal"]
+            "n_targets", "pooled_worth_reporting", "sign_reversal",
+            "disaggregable"]
     out = pd.DataFrame(rows, columns=cols)
     out.to_csv(RES / "mt_simpson.csv", index=False)
     return out
@@ -279,7 +289,7 @@ def report(df, eff, rank, simp, alpha, power):
         top = r.sort_values("mean_rank").groupby(
             ["feat", "k", "cap", "stratum"]).head(1)
         w(top[["feat", "k", "cap", "stratum", "mt_algo", "mean_delta",
-               "mean_rank", "friedman_p", "n_tasks"]].round(5).to_string(index=False))
+               "mean_rank", "friedman_p", "test", "n_tasks"]].round(5).to_string(index=False))
         amb = r[r.tied_with_best & (r.mean_rank > r.groupby(
             ["feat", "k", "cap", "stratum"]).mean_rank.transform("min"))]
         if len(amb):
@@ -297,11 +307,18 @@ def report(df, eff, rank, simp, alpha, power):
             w(flag[["predictor", "mt_algo", "rho_pooled", "p_pooled",
                     "rho_within_collection", "rho_within_target"]]
               .round(4).to_string(index=False))
-        strong = simp[(simp.p_pooled < 1e-3) & (~simp.sign_reversal)]
+        ok = simp.sign_reversal.eq(False) & simp.p_pooled.lt(1e-3)
+        strong = simp[ok & simp.disaggregable]
+        blind = simp[ok & ~simp.disaggregable]
         if len(strong):
             w("\nSurvives disaggregation (reportable):")
             w(strong[["predictor", "mt_algo", "rho_pooled",
                       "rho_within_collection", "rho_within_target"]]
+              .round(4).to_string(index=False))
+        if len(blind):
+            w("\nCOULD NOT BE DISAGGREGATED -- not reportable:")
+            w(blind[["predictor", "mt_algo", "rho_pooled", "p_pooled",
+                     "n_collections", "n_targets"]]
               .round(4).to_string(index=False))
     else:
         w("(not enough variation in the geometry columns to test)")
@@ -322,8 +339,17 @@ def report(df, eff, rank, simp, alpha, power):
                 continue
             ties = h[h.tied_with_best & (h.mean_delta > 0)].mt_algo.tolist()
             name = b.mt_algo if len(ties) <= 1 else " or ".join(sorted(ties))
+            # The cell test compares algorithms with each other, not against
+            # the ST control. A non-significant p means the arms are not
+            # separated, so naming one of them as the pick overstates it.
+            pv = b.friedman_p
+            if not np.isfinite(pv):
+                tag, flag = "p n/a", "  [untested]"
+            else:
+                tag = "p<0.001" if pv < 1e-3 else f"p={pv:.3f}"
+                flag = "" if pv < 0.05 else "  [arms not separated]"
             w(f"  {feat:9s} k={k:<4} size={cap:<5} {stratum:6s} -> {name} "
-              f"(delta {b.mean_delta:+.4f})")
+              f"(delta {b.mean_delta:+.4f}, {tag}){flag}")
     elif df.mt_algo.nunique() < 2:
         w("  Not derivable from one algorithm. What this run does support is")
         w("  the detection limit per regime: see mde_seed and seeds_for_this")

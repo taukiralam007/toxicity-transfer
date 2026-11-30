@@ -75,16 +75,39 @@ from sklearn.model_selection import StratifiedKFold
 import features as FT
 from features import RES
 
-RF_KW = dict(n_estimators=500, max_features="log2", n_jobs=1)
+RF_KW = dict(n_estimators=500, max_features="log2", n_jobs=16)
 MT_CSV = RES / "mt_results.csv"
 ST_CSV = RES / "st_bank.csv"
 
 MT_COLS = ["set_id", "k", "stratum", "cap", "task", "collection",
-           "mt_algo", "st_algo", "feat", "seed",
+           "mt_algo", "st_algo", "feat", "hp", "seed",
            "auprc_mt", "auprc_st", "delta_auprc",
            "auroc_mt", "auroc_st", "delta_auroc", "n_train", "fit_seconds"]
-ST_COLS = ["task", "collection", "st_algo", "feat", "cap", "seed",
+ST_COLS = ["task", "collection", "st_algo", "feat", "hp", "cap", "seed",
            "auprc", "auroc", "n_train"]
+
+# Set once per representation in run(). Configurations chosen by hp_sweep.py
+# differ between representations, so every cached result must record which
+# one produced it -- otherwise a tuned run silently reuses the untuned
+# single-task baselines and the comparison is meaningless.
+HP_TAG, HP_KW = "default", {}
+
+
+def hp_for(feat, path=None):
+    """(tag, kwargs) for a representation, from results/hp_best.json."""
+    import json
+    f = Path(path) if path else (RES / "hp_best.json")
+    if not f.exists():
+        raise SystemExit(f"{f} not found -- run hp_sweep.py first")
+    b = json.load(open(f))
+    if feat not in b:
+        raise SystemExit(f"no tuned config for {feat!r} in {f}; have "
+                         f"{sorted(b)}")
+    c = b[feat]
+    tag = ("h" + "-".join(map(str, c["hidden"])) + f"_d{c['dropout']}"
+           f"_e{c['epochs']}")
+    return tag, dict(hidden=tuple(c["hidden"]), dropout=c["dropout"],
+                     epochs=c["epochs"], lr=c["lr"])
 
 
 # ==========================================================================
@@ -403,8 +426,10 @@ def score(y, p):
 def load_bank():
     if ST_CSV.exists():
         df = pd.read_csv(ST_CSV)
-        return df, set(map(tuple, df[["task", "st_algo", "feat", "cap", "seed"]]
-                           .astype(str).to_numpy()))
+        if "hp" not in df.columns:
+            df["hp"] = "default"
+        return df, set(map(tuple, df[["task", "st_algo", "feat", "hp",
+                                      "cap", "seed"]].astype(str).to_numpy()))
     return pd.DataFrame(columns=ST_COLS), set()
 
 
@@ -417,12 +442,12 @@ def st_run(td, st_algo, X, graphs, cap, seed, dev):
                       arch=ALGOS[st_algo].get("arch", "dmpnn"))[:, 0]
     else:
         p = ALGOS[st_algo]["fn"](Xtr=X[tr_i], Ytr=Y, Xte=X[td.te_i],
-                                 seed=seed, dev=dev)[:, 0]
+                                 seed=seed, dev=dev, **HP_KW)[:, 0]
     ap, au = score(td.te_y, p)
     return dict(task=td.name, collection=td.coll, st_algo=st_algo,
                 feat="graph" if ALGOS[st_algo]["kind"] == "graph" else None,
-                cap=cap, seed=seed, auprc=ap, auroc=au, n_train=len(tr_i),
-                _t=time.time() - t0)
+                hp=HP_TAG, cap=cap, seed=seed, auprc=ap, auroc=au,
+                n_train=len(tr_i), _t=time.time() - t0)
 
 
 # ==========================================================================
@@ -458,7 +483,9 @@ def run(args):
     done = set()
     if MT_CSV.exists():
         prev = pd.read_csv(MT_CSV)
-        done = set(map(tuple, prev[["set_id", "task", "mt_algo", "feat",
+        if "hp" not in prev.columns:
+            prev["hp"] = "default"
+        done = set(map(tuple, prev[["set_id", "task", "mt_algo", "feat", "hp",
                                     "cap", "seed"]].astype(str).to_numpy()))
         print(f"resuming: {len(prev)} rows already in {MT_CSV.name}")
 
@@ -469,13 +496,20 @@ def run(args):
     bank = {}
     for r in bank_df.to_dict("records") if len(bank_df) else []:
         bank[(str(r["task"]), str(r["st_algo"]), str(r["feat"]),
-              str(r["cap"]), str(r["seed"]))] = (r["auprc"], r["auroc"])
+              str(r.get("hp", "default")), str(r["cap"]),
+              str(r["seed"]))] = (r["auprc"], r["auroc"])
     print(f"ST bank: {len(bank)} cached baselines")
 
     graphs_cache = {}
     rows, bank_new = [], []
 
     for feat in feats:
+        global HP_TAG, HP_KW
+        if args.hp and feat != "graph":
+            HP_TAG, HP_KW = hp_for(feat, args.hp_file)
+            print(f"  {feat}: tuned config {HP_TAG}")
+        else:
+            HP_TAG, HP_KW = "default", {}
         is_graph = (feat == "graph")
         X = None if is_graph else FT.load(feat)
         if not is_graph and len(X) != len(comp):
@@ -514,7 +548,8 @@ def run(args):
                     for seed in seeds:
                         todo = [j for j, n in enumerate(names)
                                 if (str(s.set_id), str(n), str(mt_algo),
-                                    str(feat), str(cap), str(seed)) not in done]
+                                    str(feat), HP_TAG, str(cap),
+                                    str(seed)) not in done]
                         if not todo:
                             continue
 
@@ -526,7 +561,7 @@ def run(args):
                         else:
                             P = ALGOS[mt_algo]["fn"](
                                 Xtr=X[ids], Ytr=Y, Xte=X[te_all],
-                                seed=seed, dev=dev)
+                                seed=seed, dev=dev, **HP_KW)
                         dt = time.time() - t0
 
                         for j in todo:
@@ -536,7 +571,7 @@ def run(args):
                             ap, au = score(td.te_y, p)
 
                             bk = (str(td.name), str(st_algo), str(feat),
-                                  str(cap), str(seed))
+                                  HP_TAG, str(cap), str(seed))
                             if bk not in bank:
                                 r = st_run(td, st_algo, X, graphs, cap, seed, dev)
                                 bank[bk] = (r["auprc"], r["auroc"])
@@ -548,6 +583,7 @@ def run(args):
                                 set_id=s.set_id, k=int(s.k), stratum=s.stratum,
                                 cap=cap, task=td.name, collection=td.coll,
                                 mt_algo=mt_algo, st_algo=st_algo, feat=feat,
+                                hp=HP_TAG,
                                 seed=seed, auprc_mt=ap, auprc_st=ap_st,
                                 delta_auprc=ap - ap_st, auroc_mt=au,
                                 auroc_st=au_st, delta_auroc=au - au_st,
@@ -597,6 +633,10 @@ def main():
                     help="cap sets per (k, stratum); 0 = all")
     ap.add_argument("--gpu", type=int, default=None)
     ap.add_argument("--flush", type=int, default=200)
+    ap.add_argument("--hp", action="store_true",
+                    help="use the per-representation config from hp_sweep.py")
+    ap.add_argument("--hp-file", default=None,
+                    help="path to hp_best.json (default results/hp_best.json)")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
