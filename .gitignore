@@ -2,3 +2,8 @@ data/
 __pycache__/
 *.log
 .venv/
+results/*.pkl
+results/*.npy
+*.bak
+*.prehp
+.venv/
