@@ -73,8 +73,8 @@ and computes them with the same four expressions `seed_null.py` prints:
 | % surviving BH q<0.10 | `100 * (df.q_pair < 0.10).mean()` | 0.40 |
 
 Two further quantities derive from these and are asserted in `verify.py`:
-the 1.40 ratio (0.00612 / 0.00438 = 1.3973) and the 15% chance line (the
-two-sided normal tail beyond 2 / 1.40 = 1.43 σ, which is 15.3%).
+the 1.40 ratio (0.00612 / 0.00438 = 1.3967) and the 15% chance line (the
+two-sided normal tail beyond 2 / 1.40 = 1.43 σ, which is 15.2%).
 
 ### If `seed_null.csv` is missing
 

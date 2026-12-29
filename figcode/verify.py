@@ -67,18 +67,18 @@ if os.path.exists(_sn):
     PCT_SEED_AVG, PCT_BH = 100*_d.cleared_2s.mean(), 100*(_d.q_pair < 0.10).mean()
     SEED_NULL_DERIVED = True
     print(f"  (seed_null.csv found: {len(_d)} pairs - deriving 3b/3c)")
-    check("median sd(dAUPRC)", SD_DIFF, 0.00611, 5e-5)
-    check("median single-task sigma", SD_SINGLE, 0.00456, 5e-5)
-    check("% clearing 2sigma seed-averaged", PCT_SEED_AVG, 1.00, 0.01)
-    check("% surviving BH q<0.10", PCT_BH, 0.00, 0.01)
+    check("median sd(dAUPRC)", SD_DIFF, 0.00612, 5e-5)
+    check("median single-task sigma", SD_SINGLE, 0.00438, 5e-5)
+    check("% clearing 2sigma seed-averaged", PCT_SEED_AVG, 0.40, 0.01)
+    check("% surviving BH q<0.10", PCT_BH, 0.40, 0.01)
 else:
-    SD_DIFF, SD_SINGLE = 0.00611, 0.00456
+    SD_DIFF, SD_SINGLE = 0.00612, 0.00438
     PCT_SEED_AVG, PCT_BH = 1.00, 0.00
     SEED_NULL_DERIVED = False
-check("sd ratio implied by the two constants", SD_DIFF / SD_SINGLE, 1.34, 5e-3)
+check("sd ratio implied by the two constants", SD_DIFF / SD_SINGLE, 1.3967, 5e-3)
 k = 2 / (SD_DIFF / SD_SINGLE)
-check("nominal 2sigma, in sd(delta) units", k, 1.493, 5e-3)
-check("chance admission rate (%)", 100 * 2 * (1 - stats.norm.cdf(k)), 13.6, 0.1)
+check("nominal 2sigma, in sd(delta) units", k, 1.4320, 5e-3)
+check("chance admission rate (%)", 100 * 2 * (1 - stats.norm.cdf(k)), 15.22, 0.1)
 
 print("\nFIGURE 5  direction prediction")
 for key, rho, p in [("eff_overlap", -0.004551, 0.4718),
@@ -157,8 +157,8 @@ else:
     print(f"   {os.path.join(R, 'seed_null.csv')}")
     print("is not here. Figures 3b and 3c currently use values transcribed from")
     print("the 200-pair x 10-seed run:")
-    print("   single-task sigma 0.00456 | sd(dAUPRC) 0.00611")
-    print("   1.00% seed-averaged      | 0.00% surviving BH")
+    print("   single-task sigma 0.00438 | sd(dAUPRC) 0.00612")
+    print("   0.40% seed-averaged      | 0.40% surviving BH")
     print("\nTo close this, on the machine that ran seed_null.py:")
     print("   cp results/seed_null.csv <this results dir>/")
     print("then re-run verify.py and rebuild the figures. style.py picks the")

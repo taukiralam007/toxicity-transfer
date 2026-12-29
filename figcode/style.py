@@ -112,7 +112,7 @@ order = nf.groupby("collection").noise2s.median().sort_values().index.tolist()
 # the values recorded from the 200-pair x 10-seed run are used instead and a
 # warning is printed - they are never substituted silently.
 
-SEED_NULL_RECORDED = dict(SD_DIFF=0.00611, SD_SINGLE=0.00456,
+SEED_NULL_RECORDED = dict(SD_DIFF=0.00612, SD_SINGLE=0.00438,
                           PCT_SEED_AVG=1.00, PCT_BH=0.00)
 
 def _seed_null(path=None):
