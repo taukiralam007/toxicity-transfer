@@ -67,18 +67,18 @@ and computes them with the same four expressions `seed_null.py` prints:
 
 | Quantity | Expression | Value |
 |---|---|---|
-| median sd(ΔAUPRC) | `df.sd_delta_ap.median()` | 0.00611 |
-| median single-task σ | `df.base_sd.median()` | 0.00456 |
-| % clearing 2σ seed-averaged | `100 * df.cleared_2s.mean()` | 1.00 |
-| % surviving BH q<0.10 | `100 * (df.q_pair < 0.10).mean()` | 0.00 |
+| median sd(ΔAUPRC) | `df.sd_delta_ap.median()` | 0.00612 |
+| median single-task σ | `df.base_sd.median()` | 0.00438 |
+| % clearing 2σ seed-averaged | `100 * df.cleared_2s.mean()` | 0.40 |
+| % surviving BH q<0.10 | `100 * (df.q_pair < 0.10).mean()` | 0.40 |
 
 Two further quantities derive from these and are asserted in `verify.py`:
-the 1.34 ratio (0.00611 / 0.00456 = 1.3399) and the 14% chance line (the
-two-sided normal tail beyond 2 / 1.34 = 1.493 σ, which is 13.6%).
+the 1.40 ratio (0.00612 / 0.00438 = 1.3973) and the 15% chance line (the
+two-sided normal tail beyond 2 / 1.40 = 1.43 σ, which is 15.3%).
 
 ### If `seed_null.csv` is missing
 
-`style.py` falls back to the values recorded from the 200-pair × 10-seed run
+`style.py` falls back to the values recorded from the 500-pair × 10-seed run
 and prints a warning to stderr — it never substitutes silently. `verify.py`
 ends with `INCOMPLETE` and names the four quantities it could not check.
 
