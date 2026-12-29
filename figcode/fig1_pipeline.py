@@ -37,6 +37,9 @@ plt.rcParams.update({
     "mathtext.rm": "Liberation Sans",
     "mathtext.it": "Liberation Sans:italic",
     "mathtext.bf": "Liberation Sans:bold",
+    "mathtext.cal": "Liberation Sans",
+    "mathtext.sf": "Liberation Sans",
+    "mathtext.tt": "Liberation Sans",
     "svg.fonttype": "path"})
 
 if A.color:

@@ -32,12 +32,12 @@ ax.set_ylabel("positive among cleared (%)")
 ax.set_ylim(0, 90)
 for b, v, nn in zip(bars, bo.pct_positive, bo.n_cleared):
     ax.text(b.get_x() + b.get_width()/2, v + 1.8, f"{v:.0f}",
-            ha="center", fontsize=6.7, color=INK)
+            ha="center", fontsize=7.4, color=INK)
     ax.text(b.get_x() + b.get_width()/2, 2.2, f"n = {nn}", ha="center",
-            va="bottom", rotation=90, fontsize=5.9, color="white",
+            va="bottom", rotation=90, fontsize=7, color="white",
             fontweight="bold")
 ax.text(0.02, 0.97, "pooled across collections\n" r"$p = 2.7\times10^{-9}$",
-        transform=ax.transAxes, fontsize=6.2, va="top", color=INK)
+        transform=ax.transAxes, fontsize=7, va="top", color=INK)
 tidy(ax); panel(ax, "a", dx=-0.21)
 
 # b — disaggregated: the effect is not there
@@ -62,7 +62,7 @@ for i, (c, a, b, nl, nh) in enumerate(sub):
     ax.scatter([0, 1], [a, b], s=24, color=col, zorder=4,
                edgecolor="white", lw=0.7)
     ax.text(1.08, place[b], f"{NICE.get(c, c)}  ({nl}/{nh})",
-            fontsize=6.5, va="center", color=col,
+            fontsize=7.2, va="center", color=col,
             bbox=dict(fc="white", ec="none", alpha=0.9, pad=1.2))
 ax.axhline(50, color=INK, lw=1.0, ls=(0, (4, 2.5)), zorder=2)
 ax.set_xlim(-0.14, 2.30); ax.set_xticks([0, 1])
@@ -70,7 +70,7 @@ ax.set_xticklabels([f"< {CUT}", f"≥ {CUT}"])
 ax.set_xlabel("effective compound overlap")
 ax.set_ylabel("positive among cleared (%)")
 ax.text(0.03, 0.46, "within collection\nnone significant",
-        transform=ax.transAxes, fontsize=6.2, va="top", color=INK)
+        transform=ax.transAxes, fontsize=7, va="top", color=INK)
 tidy(ax); panel(ax, "b", dx=-0.21)
 
 # c — within target: the decisive test
@@ -102,10 +102,10 @@ if len(pair):
             f"within target  ·  {len(pair)} targets\n"
             f"{nrise} rise, {nfall} fall, {len(pair)-nrise-nfall} tied"
             f"\np = {w.pvalue:.2f}",
-            transform=ax.transAxes, fontsize=6.7, va="top", color=INK,
+            transform=ax.transAxes, fontsize=7.4, va="top", color=INK,
             bbox=dict(fc="white", ec="none", alpha=0.82, pad=1.6))
     ax.text(0.5, pair[:, 0].mean() + 9.0, f"mean of {len(pair)} targets", ha="center",
-            fontsize=6.4, color=INK, fontweight="bold",
+            fontsize=7, color=INK, fontweight="bold",
             bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.2))
 ax.axhline(50, color=AX, lw=0.9, ls=(0, (4, 2.5)), zorder=2)
 ax.set_xlim(-0.18, 1.18); ax.set_xticks([0, 1])

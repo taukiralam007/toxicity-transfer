@@ -16,7 +16,7 @@ bars = ax.barh([NICE[c] for c in order], n.values,
                color=[COLL[c] for c in order], edgecolor="white", lw=0.7, zorder=3)
 for b, v in zip(bars, n.values):
     ax.text(v + 3, b.get_y() + b.get_height() / 2, str(v),
-            va="center", fontsize=6.2, color=INK)
+            va="center", fontsize=7, color=INK)
 ax.set_xlabel("tasks"); ax.set_xlim(0, n.max() * 1.22)
 ax.invert_yaxis()
 tidy(ax, "x"); panel(ax, "a", dx=-0.34)
@@ -36,7 +36,7 @@ ax.set_xticks(x); ax.set_xticklabels([NICE[c] for c in order],
 ax.set_ylabel("mean score"); ax.set_ylim(0, 1.0)
 ax.set_ylim(0, 1.0)
 ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.58, 1.0),
-          fontsize=6.4, columnspacing=1.0, handlelength=1.2)
+          fontsize=7, columnspacing=1.0, handlelength=1.2)
 tidy(ax); panel(ax, "b", dx=-0.30)
 
 # c — the noise floor itself

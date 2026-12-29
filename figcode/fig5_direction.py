@@ -41,9 +41,9 @@ ax.set_xlim(-max(abs(rho)) * 1.25, m)
 for i, (lab, r, p, nn) in enumerate(rows):
     off = m * 0.035
     ax.text(max(r, 0) + off, i,
-            (f"ρ = {r:+.3f},  " + (r"$p = %s\times10^{%d}$" % tuple(f"{p:.1e}".split("e")[:1] + [int(f"{p:.1e}".split("e")[1])])
+            (f"ρ = {neg(r, '{:+.3f}')},  " + (r"$p = %s\times10^{%d}$" % tuple(f"{p:.1e}".split("e")[:1] + [int(f"{p:.1e}".split("e")[1])])
              if p < 1e-3 else f"p = {p:.2f}")), va="center",
-            ha="left", fontsize=6.4, color=INK)
+            ha="left", fontsize=7, color=INK)
 tidy(ax, "x"); panel(ax, "a", dx=-0.52)
 
 # b — what grouping does to the estimate
@@ -57,15 +57,15 @@ bars = ax.bar(range(3), vals, 0.56, color=cols, edgecolor="white", lw=0.7,
 ax.errorbar([1], [vals[1]], yerr=[errs[1]], fmt="none", ecolor=INK,
             lw=1.0, capsize=4, capthick=1.0, zorder=5)
 ax.axhline(0.5, color=INK, lw=1.0, ls=(0, (4, 2.5)), zorder=4)
-ax.text(2.97, 0.508, "chance", fontsize=6.4, color=INK, ha="right")
+ax.text(2.97, 0.508, "chance", fontsize=7, color=INK, ha="right")
 ax.set_xticks(range(3)); ax.set_xticklabels(names)
 ax.set_ylabel("balanced accuracy (sign of Δ)")
 ax.set_ylim(0.40, 1.0); ax.set_xlim(-0.55, 3.0)
 for b, v, e in zip(bars, vals, errs):
     ax.text(b.get_x() + b.get_width()/2, v + e + 0.022, f"{v:.3f}",
-            ha="center", fontsize=6.9, color=INK)
+            ha="center", fontsize=7.6, color=INK)
 ax.text(0, 0.69, "target memorisation", ha="center", va="center", rotation=90,
-        fontsize=6.5, color="white",
+        fontsize=7.2, color="white",
         fontweight="bold")
 tidy(ax); panel(ax, "b", dx=-0.24)
 

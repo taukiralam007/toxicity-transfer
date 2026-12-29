@@ -23,9 +23,9 @@ ax.set_xlabel("ΔAUPRC  (source added − target alone)")
 ax.set_ylabel("source–target pairs")
 ax.set_xlim(-lim, lim)
 ax.text(mnf * 1.08, ax.get_ylim()[1] * 0.93,
-        f"median per-task\nnoise floor  ±{mnf:.3f}", fontsize=6.5, color="#9a5a12")
+        f"median per-task\nnoise floor  ±{mnf:.3f}", fontsize=7.2, color="#9a5a12")
 ax.text(-lim * 0.97, ax.get_ylim()[1] * 0.93,
-        f"n = {len(at):,} pairs\nmean = {d.mean():+.4f}", fontsize=6.1,
+        f"n = {len(at):,} pairs\nmean = {d.mean():+.4f}", fontsize=7,
         color=INK, va="top")
 tidy(ax); panel(ax, "a", dx=-0.16)
 
@@ -40,11 +40,11 @@ ax.set_ylabel("standard deviation (AUPRC)")
 ax.set_ylim(0, max(vals) * 1.42)
 for b, v in zip(bars, vals):
     ax.text(b.get_x() + b.get_width()/2, v + max(vals)*0.035, f"{v:.5f}",
-            ha="center", fontsize=6.2, color=INK)
+            ha="center", fontsize=7, color=INK)
 y = max(vals) * 1.22
 ax.annotate("", xy=(1, y), xytext=(0, y),
             arrowprops=dict(arrowstyle="<->", color=INK, lw=0.9))
-ax.text(0.5, y * 1.02, "× 1.34", ha="center", fontsize=8.2,
+ax.text(0.5, y * 1.02, f"× {SD_DIFF / SD_SINGLE:.2f}", ha="center", fontsize=9,
         fontweight="bold", color=RED)
 tidy(ax); panel(ax, "b", dx=-0.30)
 
@@ -55,14 +55,17 @@ pct = [100 * at.cleared.mean(), PCT_SEED_AVG, PCT_BH]
 cols = [BLUE, ORANGE, RED]
 bars = ax.bar(range(3), pct, 0.56, color=cols, edgecolor="white", lw=0.7, zorder=3)
 ax.axhline(100 * 2 * (1 - stats.norm.cdf(2 / (SD_DIFF / SD_SINGLE))), color=INK, lw=0.9, ls=(0, (4, 2.5)), zorder=4)
-ax.text(2.46, 14.6, "expected by chance under\na 1.5σ bound  (14%)",
-        fontsize=6.5, color=INK, ha="right", va="bottom")
+_bound = 2 / (SD_DIFF / SD_SINGLE)
+_chance = 100 * 2 * (1 - stats.norm.cdf(_bound))
+ax.text(2.46, _chance - 0.5,
+        f"expected by chance under\na {_bound:.2f}σ bound  ({_chance:.0f}%)",
+        fontsize=7.2, color=INK, ha="right", va="top")
 ax.set_xticks(range(3)); ax.set_xticklabels(stage)
 ax.set_ylabel("pairs declared transferring (%)")
 ax.set_ylim(0, 18)
 for b, v in zip(bars, pct):
     ax.text(b.get_x() + b.get_width()/2, v + 0.45,
-            f"{v:.2f}%", ha="center", fontsize=6.9, color=INK)
+            f"{v:.2f}%", ha="center", fontsize=7.6, color=INK)
 tidy(ax); panel(ax, "c", dx=-0.26)
 
 save(fig, "fig3_calibration")

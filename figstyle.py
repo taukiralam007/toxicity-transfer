@@ -34,6 +34,11 @@ plt.rcParams.update({
     "mathtext.rm": FONT,
     "mathtext.it": f"{FONT}:italic",
     "mathtext.bf": f"{FONT}:bold",
+    "mathtext.default": "regular",
+    "mathtext.cal": FONT,
+    "mathtext.sf": FONT,
+    "mathtext.tt": FONT,
+    "axes.unicode_minus": True,
 
     "figure.dpi": 150,
     "savefig.dpi": 400,

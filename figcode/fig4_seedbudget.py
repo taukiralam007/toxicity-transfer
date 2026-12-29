@@ -12,6 +12,15 @@ INK, AX = "#111111", "#333333"
 plt.rcParams.update({
     "font.family": "sans-serif",
     "font.sans-serif": ["Liberation Sans", "DejaVu Sans"],
+    "mathtext.fontset": "custom",
+    "mathtext.rm": "Liberation Sans",
+    "mathtext.it": "Liberation Sans",
+    "mathtext.bf": "Liberation Sans:bold",
+    "mathtext.cal": "Liberation Sans",
+    "mathtext.sf": "Liberation Sans",
+    "mathtext.tt": "Liberation Sans",
+    "mathtext.default": "regular",
+    "axes.unicode_minus": True,
     "font.size": 7.6, "axes.labelsize": 8.0, "text.color": INK,
     "axes.labelcolor": INK, "axes.labelpad": 3.5,
     "xtick.labelsize": 7.2, "ytick.labelsize": 7.2,
@@ -45,18 +54,18 @@ ax.plot(dd, s2, "--", color=ORANGE, lw=2.0, zorder=4,
 # the region no study will ever run
 ax.axhspan(100, 3e3, color=RED, alpha=0.06, lw=0, zorder=1)
 ax.text(5.3e-2, 1.25e2, "beyond any realistic budget", ha="right", va="bottom",
-        fontsize=6.9, color=RED)
+        fontsize=7.6, color=RED)
 
 ax.axhline(1, color=GREY, lw=0.9, ls=":", zorder=3)
 ax.text(6.4e-4, 1.12, "1 seed — current practice", ha="left", va="bottom",
-        fontsize=6.9, color=AX)
+        fontsize=7.6, color=AX)
 
 ax.axvline(0.0101, color=GREY, lw=0.9, ls=":", zorder=3)
 ax.scatter([0.0101], [seeds(0.0101, 0.05)], s=42, color=RED, zorder=6,
            edgecolor="white", lw=0.9)
 ax.annotate("+0.0101\npublished stacking gain\n(3 seeds, or 8 when screened)",
             xy=(0.0101, seeds(0.0101, 0.05)), xytext=(0.0122, 42),
-            fontsize=6.9, color=INK, va="top", ha="left",
+            fontsize=7.6, color=INK, va="top", ha="left",
             arrowprops=dict(arrowstyle="-", color=AX, lw=0.7))
 
 ax.set_xscale("log"); ax.set_yscale("log")
@@ -64,7 +73,7 @@ ax.set_ylim(0.75, 3e3)
 ax.set_xlabel("true effect size (ΔAUPRC)")
 ax.set_ylabel("seeds per arm, 80% power")
 ax.set_xlim(5e-4, 7e-2)
-ax.legend(fontsize=7.2, loc="upper right", bbox_to_anchor=(1.0, 1.0),
+ax.legend(fontsize=7.9, loc="upper right", bbox_to_anchor=(1.0, 1.0),
           facecolor="white", framealpha=0.9, edgecolor="none", frameon=True)
 ax.grid(axis="y", color="#DEDEDE", lw=0.55, zorder=0); ax.set_axisbelow(True)
 

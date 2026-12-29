@@ -28,21 +28,32 @@ INK, AX = "#111111", "#333333"
 plt.rcParams.update({
     "font.family": "sans-serif",
     "font.sans-serif": ["Liberation Sans", "DejaVu Sans"],
-    "font.size": 7.6,
+    "mathtext.fontset": "custom",
+    "mathtext.rm": "Liberation Sans",
+    "mathtext.it": "Liberation Sans",
+    "mathtext.bf": "Liberation Sans:bold",
+    "mathtext.cal": "Liberation Sans",
+    "mathtext.sf": "Liberation Sans",
+    "mathtext.tt": "Liberation Sans",
+    "mathtext.default": "regular",
+    "axes.unicode_minus": True,
+    "font.size": 8.2,
+    "axes.labelweight": "bold",
+    "axes.titleweight": "bold",
     "text.color": INK,
     "axes.linewidth": 0.7, "axes.edgecolor": AX, "axes.labelcolor": INK,
-    "axes.titlesize": 8.0, "axes.labelsize": 8.0, "axes.labelpad": 3.5,
+    "axes.titlesize": 8.8, "axes.labelsize": 8.8, "axes.labelpad": 3.5,
     "xtick.color": AX, "ytick.color": AX,
-    "xtick.labelsize": 7.2, "ytick.labelsize": 7.2,
+    "xtick.labelsize": 7.7, "ytick.labelsize": 7.7,
     "xtick.labelcolor": INK, "ytick.labelcolor": INK,
     "xtick.major.size": 2.6, "ytick.major.size": 2.6,
     "xtick.major.pad": 2.2, "ytick.major.pad": 2.2,
     "xtick.direction": "out", "ytick.direction": "out",
     "xtick.major.width": 0.8, "ytick.major.width": 0.8,
-    "legend.frameon": False, "legend.fontsize": 7.2,
+    "legend.frameon": False, "legend.fontsize": 7.7,
     "legend.handlelength": 1.4, "legend.handletextpad": 0.6,
     "legend.columnspacing": 1.1, "legend.labelspacing": 0.35,
-    "savefig.dpi": 600, "savefig.bbox": "tight", "savefig.pad_inches": 0.03,
+    "savefig.dpi": 600, "savefig.bbox": "tight", "savefig.pad_inches": 0.08,
     "savefig.facecolor": "white",
     "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
     "figure.dpi": 110,
@@ -69,17 +80,19 @@ def panel(ax, letter, dx=-0.14, dy=1.13):
     ax.text(dx, dy, letter, transform=ax.transAxes, fontsize=10,
             fontweight="bold", va="top", ha="left", color=INK)
 
-def vlab(ax, xs, ys, fmt="{:.2f}", dy=0.012, size=6.5, colors=None):
+def vlab(ax, xs, ys, fmt="{:.2f}", dy=0.012, size=7.2, colors=None):
     span = ax.get_ylim()[1] - ax.get_ylim()[0]
     for i, (x, y) in enumerate(zip(xs, ys)):
         c = colors[i] if colors else INK
         ax.text(x, y + (dy * span if y >= 0 else -dy * span - 0.012 * span),
-                fmt.format(y), ha="center",
+                fmt.format(y).replace("-", MINUS), ha="center",
                 va="bottom" if y >= 0 else "top", fontsize=size, color=c)
 
 def save(fig, name):
+    fig.canvas.draw()          # refresh text extents before measuring them
+    bb = fig.get_tightbbox(fig.canvas.get_renderer()).expanded(1.03, 1.03)
     for ext in ("png", "pdf", "svg"):
-        fig.savefig(f"{OUT}/{name}.{ext}")
+        fig.savefig(f"{OUT}/{name}.{ext}", bbox_inches=bb)
     plt.close(fig)
     print("  ", name)
 
@@ -154,3 +167,25 @@ print("corpus :", len(nf), "tasks |", len(at), "pairs |",
       f"{100*at.cleared.mean():.2f}% cleared |",
       f"{100*(cl.delta_auprc > 0).mean():.1f}% of those positive")
 
+
+MINUS = "−"
+_SUP = str.maketrans("0123456789-", "⁰¹²³⁴"
+                                    "⁵⁶⁷⁸⁹⁻")
+def neg(x, fmt="{:+.4f}"):
+    return fmt.format(x).replace("-", MINUS)
+def sci(x, sig=1):
+    m, e = f"{x:.{sig}e}".split("e")
+    return f"{m} × 10{str(int(e)).translate(_SUP)}"
+def pval(p, small=1e-3):
+    return f"p = {sci(p)}" if abs(p) < small else f"p = {p:.2f}"
+def stat(rho=None, p=None, sep=",  "):
+    b = []
+    if rho is not None: b.append(f"ρ = {neg(rho, '{:+.3f}')}")
+    if p is not None:   b.append(pval(p))
+    return sep.join(b)
+NOTE_STYLE, NOTE_COLOR = "italic", "#5A6673"
+def note(t, s, x=0.5, y=-0.01, ha="center"):
+    kw = dict(fontsize=plt.rcParams["font.size"]-1, style=NOTE_STYLE,
+              color=NOTE_COLOR, ha=ha, va="top")
+    return (t.text(x, y, s, **kw) if hasattr(t, "add_subplot")
+            else t.text(x, y, s, transform=t.transAxes, **kw))

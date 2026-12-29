@@ -25,15 +25,15 @@ ax.plot(x, mean, "o-", color=RED, lw=1.5, ms=4.2, zorder=5,
 ax.axhline(0, color=INK, lw=0.9, zorder=4)
 for b, v, p in zip(bars, med, pc):
     ax.text(b.get_x() + b.get_width()/2, v + 0.0005, f"{v:.4f}",
-            ha="center", fontsize=6.5, color=INK)
+            ha="center", fontsize=7.2, color=INK)
     ax.text(b.get_x() + b.get_width()/2, v * 0.10, f"{p:.0f}%\ncleared",
-            ha="center", fontsize=6.2, color="white", fontweight="bold")
+            ha="center", fontsize=7, color="white", fontweight="bold")
 ax.set_xticks(x); ax.set_xticklabels([f"k = {k}" for k in ks])
 ax.set_xlabel("simultaneous sources")
 ax.set_ylabel("ΔAUPRC")
 ax.set_ylim(min(mean) * 1.35, max(med) * 1.22)
 ax.legend(ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.0),
-          fontsize=6.9, columnspacing=1.4)
+          fontsize=7.6, columnspacing=1.4)
 tidy(ax); panel(ax, "a", dx=-0.17)
 
 # b — screening arms
@@ -56,11 +56,11 @@ for b, v in zip(bars, vals):
                 xy=(b.get_x() + b.get_width()/2, v),
                 xytext=(b.get_x() + b.get_width()/2 + 0.34,
                         v + (0.016 if v >= 0 else -0.016)),
-                ha="center", va="center", fontsize=6.9, color=INK,
+                ha="center", va="center", fontsize=7.6, color=INK,
                 bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.4),
                 arrowprops=dict(arrowstyle="-", color=AX, lw=0.7))
 ax.text(0.02, 0.03, f"n = {len(sc)} targets · no paired test significant",
-        transform=ax.transAxes, fontsize=6.1, color=AX)
+        transform=ax.transAxes, fontsize=7, color=AX)
 tidy(ax); panel(ax, "b", dx=-0.19)
 
 save(fig, "fig7_stacking")
